@@ -85,6 +85,11 @@ func validateSchedulerConfiguration(scheduler *configv1beta1.SchedulerConfigurat
 	return allErrs
 }
 
+// supportedResourceLocks lists the leader election lock types client-go still
+// creates. The configmaps, endpoints and multi-lock types were removed and
+// now fail when the manager creates the lock, so reject them here instead.
+var supportedResourceLocks = []string{"leases"}
+
 func validateLeaderElectionConfiguration(cfg configv1beta1.LeaderElectionConfiguration, fldPath *field.Path) field.ErrorList {
 	allErrs := field.ErrorList{}
 	if !cfg.Enabled {
@@ -103,6 +108,8 @@ func validateLeaderElectionConfiguration(cfg configv1beta1.LeaderElectionConfigu
 	}
 	if len(cfg.ResourceLock) == 0 {
 		allErrs = append(allErrs, field.Required(fldPath.Child("resourceLock"), "resourceLock is required"))
+	} else if !slices.Contains(supportedResourceLocks, cfg.ResourceLock) {
+		allErrs = append(allErrs, field.NotSupported(fldPath.Child("resourceLock"), cfg.ResourceLock, supportedResourceLocks))
 	}
 	if len(cfg.ResourceName) == 0 {
 		allErrs = append(allErrs, field.Required(fldPath.Child("resourceName"), "resourceName is required"))

@@ -523,6 +523,28 @@ func TestValidateLeaderElectionConfiguration(t *testing.T) {
 			expectedTypes:  []field.ErrorType{field.ErrorTypeRequired},
 		},
 		{
+			name: "invalid: unsupported resourceLock",
+			config: func() configv1beta1.LeaderElectionConfiguration {
+				c := validCfg
+				c.ResourceLock = "lease"
+				return c
+			}(),
+			expectErrors:   1,
+			expectedFields: []string{"leaderElection.resourceLock"},
+			expectedTypes:  []field.ErrorType{field.ErrorTypeNotSupported},
+		},
+		{
+			name: "invalid: removed configmapsleases resourceLock",
+			config: func() configv1beta1.LeaderElectionConfiguration {
+				c := validCfg
+				c.ResourceLock = "configmapsleases"
+				return c
+			}(),
+			expectErrors:   1,
+			expectedFields: []string{"leaderElection.resourceLock"},
+			expectedTypes:  []field.ErrorType{field.ErrorTypeNotSupported},
+		},
+		{
 			name: "invalid: empty resourceName",
 			config: func() configv1beta1.LeaderElectionConfiguration {
 				c := validCfg
